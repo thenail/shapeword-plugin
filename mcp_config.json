@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "shapeword": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/server.mjs"
+      ]
+    }
+  }
+}

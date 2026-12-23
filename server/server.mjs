@@ -49,16 +49,18 @@ const DIRECTIONS = { perspective: [0.55, -0.7, 0.45], front: [0, -1, 0], back: [
 class ToolError extends Error {}
 
 // The one folder files are read from and written to: SHAPEWORD_FOLDER, the project, or Shapeword in the home folder.
-function workFolder() {
-    const named = [process.env.SHAPEWORD_FOLDER, process.env.CLAUDE_PROJECT_DIR].find((f) => f && !f.includes("${"));
-    let folder = path.resolve(named ?? process.cwd());
+// Some apps say in the environment which folder the project is, others when asked (MCP's roots).
+const named = [process.env.SHAPEWORD_FOLDER, process.env.CLAUDE_PROJECT_DIR].find((f) => f && !f.includes("${"));
+
+function workFolder(project) {
+    let folder = path.resolve(named ?? project ?? process.cwd());
     const inside = (parent) => folder === parent || folder.startsWith(parent + path.sep);
-    if (!named && (folder === path.parse(folder).root || folder === os.homedir() || inside(path.dirname(HERE)))) folder = path.join(os.homedir(), "Shapeword");
+    if (!named && !project && (folder === path.parse(folder).root || folder === os.homedir() || inside(path.dirname(HERE)))) folder = path.join(os.homedir(), "Shapeword");
     fs.mkdirSync(folder, { recursive: true });
     return fs.realpathSync(folder);
 }
 
-const root = workFolder();
+let root = null;  // settled at the first tool call
 const engine = await createEngine();
 const { files } = engine;
 engine.addFont(fs.readFileSync(path.join(HERE, "DejaVuSans.ttf")));
@@ -284,6 +286,32 @@ const names = new Set(tools.map((t) => t.name));
 
 // --- MCP ---
 
+let asking = null;  // the time limit for the app's answer about its folders
+let project;
+let asksRoots = false;
+const held = [];  // tool calls that came before that answer
+
+function askForProject() {
+    send({ id: "roots", method: "roots/list" });
+    asking = setTimeout(projectIs, 3000);
+}
+
+function projectIs(roots) {
+    if (!asking) return;
+    clearTimeout(asking);
+    asking = null;
+    for (const { uri } of Array.isArray(roots) ? roots : []) {
+        try {
+            const folder = fileURLToPath(uri);
+            if (fs.statSync(folder).isDirectory()) {
+                project = folder;
+                break;
+            }
+        } catch { /* not a folder on this computer */ }
+    }
+    held.splice(0).forEach(respond);
+}
+
 function answer(method, params) {
     switch (method) {
         case "initialize":
@@ -301,6 +329,7 @@ function answer(method, params) {
             if (!names.has(params?.name)) throw Object.assign(new Error(`Unknown tool: ${params?.name}`), { code: -32602 });
             let result;
             try {
+                root ??= workFolder(project);
                 result = call(params.name, params.arguments);
             } catch (error) {
                 if (!(error instanceof ToolError)) console.error(error);
@@ -329,10 +358,18 @@ function receive(line) {
         return send({ id: null, error: { code: -32700, message: "Parse error" } });
     }
     if (message === null || typeof message !== "object" || typeof message.method !== "string") {
-        if (message?.result === undefined && message?.error === undefined) send({ id: message?.id ?? null, error: { code: -32600, message: "Invalid request" } });
+        if (message?.id === "roots") projectIs(message.result?.roots);
+        else if (message?.result === undefined && message?.error === undefined) send({ id: message?.id ?? null, error: { code: -32600, message: "Invalid request" } });
         return;
     }
+    if (message.method === "initialize") asksRoots = !named && Boolean(message.params?.capabilities?.roots);
+    if (message.method === "notifications/initialized" && asksRoots) askForProject();
     if (message.id === undefined) return;  // a notification: nothing to answer
+    if (asking && message.method === "tools/call") held.push(message);
+    else respond(message);
+}
+
+function respond(message) {
     try {
         send({ id: message.id, result: answer(message.method, message.params) });
     } catch (error) {
