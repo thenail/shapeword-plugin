@@ -1,0 +1,15 @@
+{
+  "name": "shapeword",
+  "description": "The Shapeword plugin",
+  "owner": {
+    "name": "thenail",
+    "url": "https://github.com/thenail"
+  },
+  "plugins": [
+    {
+      "name": "shapeword",
+      "source": "./",
+      "description": "Build, light, animate and render 3D scenes by describing them. Runs on your computer; no account or API key."
+    }
+  ]
+}

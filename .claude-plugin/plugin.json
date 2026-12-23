@@ -1,0 +1,29 @@
+{
+  "name": "shapeword",
+  "version": "1.34.1",
+  "description": "Build, light, animate and render 3D scenes by describing them. Runs on your computer; no account or API key.",
+  "displayName": "Shapeword",
+  "author": {
+    "name": "thenail",
+    "url": "https://github.com/thenail"
+  },
+  "homepage": "https://shapeword.app",
+  "repository": "https://github.com/thenail/shapeword",
+  "license": "MIT",
+  "keywords": [
+    "3d",
+    "modeling",
+    "rendering",
+    "animation",
+    "gltf",
+    "3d-printing",
+    "mcp"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://github.com/thenail/shapeword/blob/main/docs/GUIDE.md",
+  "supportUrl": "https://github.com/thenail/shapeword/issues",
+  "privacyPolicyUrl": "https://github.com/thenail/shapeword/blob/main/PRIVACY.md",
+  "network": {
+    "hosts": []
+  }
+}
