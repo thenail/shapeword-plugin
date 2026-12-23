@@ -19,7 +19,7 @@
     "3d-printing",
     "mcp"
   ],
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/thenail/shapeword/blob/main/docs/GUIDE.md",
   "supportUrl": "https://github.com/thenail/shapeword/issues",
   "privacyPolicyUrl": "https://github.com/thenail/shapeword/blob/main/PRIVACY.md",
