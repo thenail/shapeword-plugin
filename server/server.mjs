@@ -284,11 +284,29 @@ const tools = commands.map((c) => {
 });
 const names = new Set(tools.map((t) => t.name));
 
+// Codex shows only the first 1000 characters of a description and of the instructions, repeats the latter with every tool,
+// and leaves out the tools past 60,000 characters in all: with ours, everything after "mirror_object". It gets two
+// sentences instead, and the rest as a topic of tool_help, whose results it shows whole.
+const SHORT = 'Shapeword is a 3D modeling engine. Before anything else, call tool_help once with {"topics": ["start"]}: the guide to these tools.';
+const toolsForCodex = tools.map((t) => {
+    if (t.name !== "tool_help") return t;
+    const inputSchema = structuredClone(t.inputSchema), items = inputSchema.properties.topics.items;
+    if (items?.enum) items.enum = ["start", ...items.enum];
+    return { ...t, inputSchema };
+});
+
+function guide(args) {
+    const topics = args.topics.filter((topic) => topic !== "start");
+    const more = topics.length || args.tools?.length ? call("tool_help", { ...args, topics: topics.length ? topics : undefined }) : { ok: true, data: {}, images: [] };
+    return { ...more, data: { start: instructions, apply_scene: tools.find((t) => t.name === "apply_scene").description, ...more.data } };
+}
+
 // --- MCP ---
 
 let asking = null;  // the time limit for the app's answer about its folders
 let project;
 let asksRoots = false;
+let codex = false;
 const held = [];  // tool calls that came before that answer
 
 function askForProject() {
@@ -312,25 +330,37 @@ function projectIs(roots) {
     held.splice(0).forEach(respond);
 }
 
+// Codex has no roots, but names the folder it works in with every call, if asked to.
+function codexFolder(params) {
+    try {
+        const folder = fileURLToPath(params._meta["codex/sandbox-state-meta"].sandboxCwd);
+        return fs.statSync(folder).isDirectory() ? folder : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 function answer(method, params) {
     switch (method) {
         case "initialize":
+            codex = /^codex/i.test(params?.clientInfo?.name ?? "");
             return {
                 protocolVersion: PROTOCOLS.includes(params?.protocolVersion) ? params.protocolVersion : PROTOCOLS[0],
-                capabilities: { tools: {} },
+                capabilities: { tools: {}, ...(codex && { experimental: { "codex/sandbox-state-meta": {} } }) },
                 serverInfo: { name: "shapeword", title: "Shapeword", version },
-                instructions,
+                instructions: codex ? SHORT : instructions,
             };
         case "ping":
             return {};
         case "tools/list":
-            return { tools };
+            return { tools: codex ? toolsForCodex : tools };
         case "tools/call": {
             if (!names.has(params?.name)) throw Object.assign(new Error(`Unknown tool: ${params?.name}`), { code: -32602 });
             let result;
             try {
-                root ??= workFolder(project);
-                result = call(params.name, params.arguments);
+                root ??= workFolder(project ?? (codex ? codexFolder(params) : undefined));
+                const start = codex && params.name === "tool_help" && Array.isArray(params.arguments?.topics) && params.arguments.topics.includes("start");
+                result = start ? guide(params.arguments) : call(params.name, params.arguments);
             } catch (error) {
                 if (!(error instanceof ToolError)) console.error(error);
                 result = { ok: false, data: { error: error.message }, images: [] };

@@ -21,6 +21,13 @@ Claude Code:
 /plugin install shapeword --marketplace thenail/shapeword-plugin
 ```
 
+Codex CLI:
+
+```
+codex plugin marketplace add thenail/shapeword-plugin
+codex plugin add shapeword@shapeword
+```
+
 Antigravity CLI:
 
 ```
@@ -38,8 +45,8 @@ gemini extensions install https://github.com/thenail/shapeword-plugin
 [Node.js](https://nodejs.org) 22 or newer, on Windows, macOS or Linux. Nothing else: no account, no API key and no
 other packages.
 
-It is a local MCP server, so it works in apps that can run one on your computer, such as Claude Code, Cowork and
-Antigravity. It does not work in Claude's web or mobile chat.
+It is a local MCP server, so it works in apps that can run one on your computer, such as Claude Code, Cowork, Codex
+and Antigravity. It does not work in Claude's web or mobile chat.
 
 ## What it runs, reads and sends
 
