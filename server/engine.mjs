@@ -1,6 +1,6 @@
 // The Shapeword engine for server.mjs: the WebAssembly module, its files (kept in memory) and its scenes.
 
-import createCore from "./shapeword-core.js";
+import createCore from "./shapeword-core.mjs";
 
 const FOLDER = "/work", FONTS = "/usr/share/fonts";
 

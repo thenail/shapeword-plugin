@@ -38,7 +38,7 @@ does not work in Claude's web or mobile chat.
 ## What it runs, reads and sends
 
 - **Runs** one program: `node server/server.mjs`. That file and `server/engine.mjs` are plain JavaScript you can read.
-  They load the engine, `server/shapeword-core.wasm` with its loader `server/shapeword-core.js`, compiled with Emscripten from
+  They load the engine, `server/shapeword-core.wasm` with its loader `server/shapeword-core.mjs`, compiled with Emscripten from
   [the C++ source](https://github.com/thenail/shapeword). The engine has no access of its own to your files, the network
   or other programs.
 - **Reads and writes** files in one folder only: your project, or `Shapeword` in your home folder when there is no
