@@ -7,7 +7,7 @@ picture. Scenes stay editable, so "make the table longer" or "warmer light" chan
 
 ## Try it
 
-- *Build a cozy reading corner with an armchair, a floor lamp and a bookcase, and render it.*
+- *Build a breakfast table by a window: a coffee cup, a stack of pancakes and a vase of flowers in the morning sun. Build it piece by piece so I can watch it come together, then render it.*
 - *Load `planter.stl`, show it in terracotta, white and sage green, and save a picture of each.*
 - *Make a low-poly island with pine trees at sunset and export it as a .glb for my game.*
 
