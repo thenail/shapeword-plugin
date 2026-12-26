@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "shapeword",
-  "version": "1.36.1",
+  "version": "1.36.2",
   "description": "Build, light, animate and render 3D scenes by describing them. Runs on your computer; no account or API key."
 }
